@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <h1 class="mb-2" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                📝 Practice Quiz: {{ skill }}
+            </h1>
+            <div class="d-flex justify-content-between align-items-center">
+                <p class="text-muted mb-0">Difficulty: <span class="badge bg-warning text-dark">{{ difficulty|title }}</span></p>
+                <p class="text-muted mb-0"><span class="badge bg-info">{{ questions|length }} Questions</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Container -->
+    <div class="row mb-5">
+        <div class="col-md-8 offset-md-2">
+            <div id="quizContainer">
+                {% for question in questions %}
+                <div class="quiz-question" id="question-{{ question.id }}" style="display: {% if forloop.first %}block{% else %}none{% endif %};">
+                    <div class="card shadow-lg border-0">
+                        <!-- Question Header -->
+                        <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Question <span class="q-number">{{ forloop.counter }}</span> of {{ questions|length }}</h5>
+                                <div class="progress" style="width: 100px; height: 8px;">
+                                    <div class="progress-bar" role="progressbar" data-question="{{ forloop.counter }}" data-total="{{ questions|length }}" style="width: 0%;" aria-valuenow="{{ forloop.counter }}" aria-valuemin="0" aria-valuemax="{{ questions|length }}"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Question Body -->
+                        <div class="card-body">
+                            <h6 class="mb-4" style="font-size: 1.1rem;">
+                                {{ question.question }}
+                            </h6>
+
+                            <!-- Options -->
+                            <div class="options mb-4">
+                                {% for option_key, option_text in question.options.items %}
+                                <label class="option-label mb-3">
+                                    <input type="radio" name="question-{{ question.id }}" value="{{ option_key }}" class="question-option">
+                                    <span class="option-content">
+                                        <strong>{{ option_key|upper }}.</strong> {{ option_text }}
+                                    </span>
+                                </label>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Feedback (hidden initially) -->
+                            <div id="feedback-{{ question.id }}" class="feedback" style="display: none;">
+                                <div id="feedback-box-{{ question.id }}" class="alert mb-3"></div>
+                                <div class="explanation-box bg-light p-3 rounded mb-3">
+                                    <h6 class="mb-2">💡 Explanation</h6>
+                                    <p class="mb-0">{{ question.explanation }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer with Buttons -->
+                        <div class="card-footer bg-light p-3">
+                            <div class="d-flex justify-content-between">
+                                <button class="btn btn-outline-secondary btn-prev" {% if forloop.first %}disabled{% endif %} onclick="previousQuestion({{ forloop.counter0 }})">
+                                    ← Previous
+                                </button>
+                                <button class="btn btn-primary btn-submit-answer" onclick="submitAnswer({{ forloop.counter0 }}, '{{ question.correct_answer }}')">
+                                    Submit Answer
+                                </button>
+                                <button class="btn btn-outline-secondary btn-next" {% if forloop.last %}disabled{% endif %} onclick="nextQuestion({{ forloop.counter0 }})" style="display: none;">
+                                    Next →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <!-- Results Summary -->
+                <div id="resultsSummary" style="display: none;">
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 30px; text-align: center;">
+                            <h2 class="mb-0">🎉 Quiz Complete!</h2>
+                        </div>
+                        <div class="card-body text-center p-5">
+                            <h3 class="mb-4">Your Score</h3>
+                            <div id="scoreDisplay" style="font-size: 4rem; font-weight: bold; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 20px 0;">
+                                {{ questions|length }} / {{ questions|length }}
+                            </div>
+
+                            <div class="row mt-5">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body">
+                                            <h6>Correct Answers</h6>
+                                            <h3 id="correctCount" style="color: #28a745;">0</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-0 bg-light">
+                                        <div class="card-body">
+                                            <h6>Incorrect Answers</h6>
+                                            <h3 id="incorrectCount" style="color: #dc3545;">0</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-5">
+                                <a href="{% url 'quiz:ai_dashboard' %}" class="btn btn-primary btn-lg">
+                                    Back to Dashboard
+                                </a>
+                                <a href="{% url 'quiz:skills_assessment' %}" class="btn btn-outline-primary btn-lg">
+                                    View Skills
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .option-label {
+        display: block;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .option-label:hover {
+        background: #f8f9fa;
+        border-color: #667eea;
+    }
+
+    .option-label input[type="radio"] {
+        margin-right: 10px;
+    }
+
+    .option-label input[type="radio"]:checked {
+        accent-color: #667eea;
+    }
+
+    .option-label input[type="radio"]:checked ~ .option-content {
+        color: #667eea;
+        font-weight: 600;
+    }
+
+    .option-label.correct {
+        border-color: #28a745;
+        background: #d4edda;
+    }
+
+    .option-label.incorrect {
+        border-color: #dc3545;
+        background: #f8d7da;
+    }
+
+    .option-label.disabled {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+
+    .card {
+        border-radius: 10px;
+    }
+
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    .feedback {
+        margin-top: 20px;
+    }
+
+    .explanation-box {
+        border-left: 4px solid #667eea;
+    }
+</style>
+
+<script>
+    let currentQuestion = 0;
+    let answers = {};
+    let results = {};
+    const totalQuestions = {{ questions|length }};
+
+    // Calculate progress bar widths on load
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.progress-bar').forEach(bar => {
+            const question = parseInt(bar.dataset.question);
+            const total = parseInt(bar.dataset.total);
+            const percentage = (question / total) * 100;
+            bar.style.width = percentage + '%';
+        });
+    });
+
+    function submitAnswer(questionIndex, correctAnswer) {
+        const selectedOption = document.querySelector(`input[name="question-${questionIndex + 1}"]:checked`);
+
+        if (!selectedOption) {
+            alert('Please select an answer');
+            return;
+        }
+
+        const userAnswer = selectedOption.value;
+        answers[questionIndex] = userAnswer;
+        results[questionIndex] = userAnswer === correctAnswer;
+
+        // Disable all options
+        document.querySelectorAll(`input[name="question-${questionIndex + 1}"]`).forEach(option => {
+            option.disabled = true;
+            const label = option.closest('.option-label');
+            label.classList.add('disabled');
+
+            if (option.value === correctAnswer) {
+                label.classList.add('correct');
+            } else if (option.value === userAnswer && userAnswer !== correctAnswer) {
+                label.classList.add('incorrect');
+            }
+        });
+
+        // Show feedback
+        document.getElementById(`feedback-${questionIndex + 1}`).style.display = 'block';
+        const feedbackBox = document.getElementById(`feedback-box-${questionIndex + 1}`);
+        if (results[questionIndex]) {
+            feedbackBox.innerHTML = `<strong style="color: #28a745;">✅ Correct!</strong>`;
+            feedbackBox.className = 'alert alert-success mb-3';
+        } else {
+            feedbackBox.innerHTML = `<strong style="color: #dc3545;">❌ Incorrect. The correct answer is <u>${correctAnswer.toUpperCase()}</u></strong>`;
+            feedbackBox.className = 'alert alert-danger mb-3';
+        }
+
+        // Hide submit button, show next button
+        document.querySelectorAll(`#question-${questionIndex + 1} .btn-submit-answer`)[0].style.display = 'none';
+        document.querySelectorAll(`#question-${questionIndex + 1} .btn-next`)[0].style.display = 'inline-block';
+
+        // If last question, show results
+        if (questionIndex === totalQuestions - 1) {
+            setTimeout(showResults, 1500);
+        }
+    }
+
+    function nextQuestion(index) {
+        currentQuestion = index + 1;
+        updateQuestionDisplay();
+    }
+
+    function previousQuestion(index) {
+        if (index > 0) {
+            currentQuestion = index - 1;
+            updateQuestionDisplay();
+        }
+    }
+
+    function updateQuestionDisplay() {
+        document.querySelectorAll('.quiz-question').forEach((q, i) => {
+            q.style.display = i === currentQuestion ? 'block' : 'none';
+        });
+    }
+
+    function showResults() {
+        document.getElementById('quizContainer').style.display = 'none';
+        document.getElementById('resultsSummary').style.display = 'block';
+
+        const correctCount = Object.values(results).filter(r => r).length;
+        const incorrectCount = totalQuestions - correctCount;
+        const percentage = Math.round((correctCount / totalQuestions) * 100);
+
+        document.getElementById('scoreDisplay').textContent = `${percentage}%`;
+        document.getElementById('correctCount').textContent = correctCount;
+        document.getElementById('incorrectCount').textContent = incorrectCount;
+    }
+</script>
+{% endblock %}

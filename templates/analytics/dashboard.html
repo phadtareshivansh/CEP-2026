@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">📊 Analytics & Success Metrics</h1>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center shadow-lg border-0 metric-card">
+                <div class="card-body position-relative">
+                    <div class="metric-icon" style="font-size: 2.5rem; margin-bottom: 10px;">🎓</div>
+                    <h2 class="card-title text-primary mb-1">{{ total_skills }}</h2>
+                    <p class="card-text small text-muted">Skills Acquired</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-lg border-0 metric-card">
+                <div class="card-body">
+                    <div class="metric-icon" style="font-size: 2.5rem; margin-bottom: 10px;">✅</div>
+                    <h2 class="card-title text-success mb-1">{{ assessments_completed }}</h2>
+                    <p class="card-text small text-muted">Assessments Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-lg border-0 metric-card">
+                <div class="card-body">
+                    <div class="metric-icon" style="font-size: 2.5rem; margin-bottom: 10px;">📊</div>
+                    <h2 class="card-title text-info mb-1">{{ average_assessment_score }}%</h2>
+                    <p class="card-text small text-muted">Average Score</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center shadow-lg border-0 metric-card">
+                <div class="card-body">
+                    <div class="metric-icon" style="font-size: 2.5rem; margin-bottom: 10px;">💬</div>
+                    <h2 class="card-title text-warning mb-1">{{ forum_posts }}</h2>
+                    <p class="card-text small text-muted">Forum Posts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Learning Progress</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Track your progress over time as you develop new skills and complete assessments.</p>
+                    <div class="alert alert-info">
+                        <p>ℹ️ <strong>Tip:</strong> Complete assessments and add skills to your profile to see detailed analytics and personalized insights.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Profile Completion</h5>
+                </div>
+                <div class="card-body">
+                    <div class="progress" style="height: 25px;">
+                        {% if total_skills >= 5 %}
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 100%">
+                            100% Complete
+                        </div>
+                        {% elif total_skills >= 3 %}
+                        <div class="progress-bar bg-info" role="progressbar" style="width: 60%">
+                            60% Complete
+                        </div>
+                        {% else %}
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: 30%">
+                            30% Complete
+                        </div>
+                        {% endif %}
+                    </div>
+                    <small class="text-muted mt-2">Add more skills and complete assessments to reach 100%</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recommendations to Improve Your Profile</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% if total_skills < 5 %}
+                        <li class="list-group-item">
+                            <strong>Add More Skills:</strong> You currently have {{ total_skills }} skills. Adding more helps with job matching and career recommendations.
+                            <a href="{% url 'quiz:add_skill' %}" class="float-end btn btn-sm btn-primary">Add Skill</a>
+                        </li>
+                        {% endif %}
+                        {% if assessments_completed < 2 %}
+                        <li class="list-group-item">
+                            <strong>Complete Another Assessment:</strong> Multiple assessments help track your career interests over time.
+                            <a href="{% url 'quiz:skills_assessment' %}" class="float-end btn btn-sm btn-primary">Take Assessment</a>
+                        </li>
+                        {% endif %}
+                        <li class="list-group-item">
+                            <strong>Explore Career Paths:</strong> Based on your profile, explore recommended careers and their skill requirements.
+                            <a href="{% url 'quiz:ai_dashboard' %}" class="float-end btn btn-sm btn-primary">View Careers</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: #f8f9fa;
+    }
+
+    h1 {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700 !important;
+        margin-bottom: 30px;
+    }
+
+    .card {
+        border: none !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+    }
+
+    .metric-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 10px;
+    }
+
+    .metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .metric-card .card-body {
+        padding: 25px 15px;
+    }
+
+    .metric-icon {
+        display: inline-block;
+        animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        border: none !important;
+        padding: 20px !important;
+    }
+
+    .card-header h5 {
+        color: white !important;
+        margin-bottom: 3px;
+    }
+
+    .alert {
+        border-left: 4px solid;
+        border-radius: 5px;
+    }
+
+    .list-group-item {
+        border: 1px solid #e9ecef;
+        border-radius: 5px;
+        margin-bottom: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+        border-color: #667eea;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+    }
+
+    .progress {
+        background-color: #e9ecef !important;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 25px !important;
+    }
+
+    .progress-bar {
+        font-weight: bold;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .btn {
+        border-radius: 5px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+</style>
+{% endblock %}

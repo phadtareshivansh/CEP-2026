@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <h1 class="mb-2" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                📚 {{ learning_plan.title }}
+            </h1>
+            <p class="text-muted">{{ learning_plan.overview }}</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="card shadow-lg border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div class="card-body text-center">
+                    <h2 class="mb-2">{{ learning_plan.total_weeks }}</h2>
+                    <p class="mb-0">Weeks Total</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-lg border-0" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                <div class="card-body text-center">
+                    <h2 class="mb-2">{{ learning_plan.total_hours }}</h2>
+                    <p class="mb-0">Total Hours</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-lg border-0" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white;">
+                <div class="card-body text-center">
+                    <h2 class="mb-2">{{ skills|length }}</h2>
+                    <p class="mb-0">Skills to Learn</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-lg border-0" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">
+                <div class="card-body text-center">
+                    <h2 class="mb-2">{{ target_career }}</h2>
+                    <p class="mb-0">Target Career</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skills to Learn -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <h3 class="mb-3">🎯 Skills You'll Master</h3>
+            <div class="d-flex flex-wrap gap-2">
+                {% for skill in skills %}
+                <span class="badge bg-primary p-3" style="font-size: 1rem;">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly Breakdown -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <h3 class="mb-4">📅 Week-by-Week Breakdown</h3>
+        </div>
+    </div>
+
+    {% for week in learning_plan.weeks %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-lg border-0">
+                <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px;">
+                    <h5 class="mb-0">Week {{ week.week }}: {{ week.focus }}</h5>
+                    <small>{{ week.hours_per_week }} hours/week</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3">📖 Topics to Cover</h6>
+                            <ul class="list-unstyled">
+                                {% for topic in week.topics %}
+                                <li class="mb-2">
+                                    <i class="fas fa-check" style="color: #28a745;"></i>
+                                    {{ topic }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3">🎯 Milestones</h6>
+                            <ul class="list-unstyled">
+                                {% for milestone in week.milestones %}
+                                <li class="mb-2">
+                                    <i class="fas fa-star" style="color: #ffc107;"></i>
+                                    {{ milestone }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h6 class="text-success mt-4 mb-3">📚 Resources</h6>
+                    <div class="row">
+                        {% for resource in week.resources %}
+                        <div class="col-md-6 mb-3">
+                            <div class="border rounded p-3" style="background-color: #f8f9fa;">
+                                <strong>{{ resource.name }}</strong>
+                                <p class="mb-1 text-muted small">Type: {{ resource.type|title }}</p>
+                                {% if resource.duration %}
+                                <p class="mb-0 text-muted small">⏱️ {{ resource.duration }}</p>
+                                {% endif %}
+                                {% if resource.pages %}
+                                <p class="mb-0 text-muted small">📖 {{ resource.pages }} pages</p>
+                                {% endif %}
+                                {% if resource.hours %}
+                                <p class="mb-0 text-muted small">⏱️ {{ resource.hours }} hours</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Progress Metrics & Tips -->
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 20px;">
+                    <h5 class="mb-0">📊 Success Metrics</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        {% for key, value in learning_plan.metrics.items %}
+                        <li class="mb-2">
+                            <strong>{{ key|title }}:</strong> {{ value }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; padding: 20px;">
+                    <h5 class="mb-0">💡 Pro Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        {% for tip in learning_plan.tips %}
+                        <li class="mb-2">
+                            <i class="fas fa-lightbulb" style="color: #ffc107;"></i>
+                            {{ tip }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <div class="alert alert-info" role="alert">
+                <h5 class="alert-heading">🚀 Ready to Start?</h5>
+                <p>This learning plan was personalized based on your skills and career goals. Start with Week 1 and follow the milestones to stay on track! Remember: consistency is key to mastering new skills.</p>
+                <a href="{% url 'quiz:skills_assessment' %}" class="btn btn-primary">View Your Skills</a>
+                <a href="{% url 'quiz:ai_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: all 0.3s ease;
+        border-radius: 10px;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+    }
+
+    .badge {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}

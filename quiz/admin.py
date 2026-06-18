@@ -5,7 +5,9 @@ from .models import (
     CareerRoadmap, CareerBookmark, JobListing, Mentor,
     MentorRequest, ForumCategory, ForumPost, ForumReply,
     UserSuccessStory, AnalyticsEvent, UserCareerGoal,
-    LearningGoal, LearningProgress, CareerPivotAnalysis
+    LearningGoal, LearningProgress, CareerPivotAnalysis,
+    AIRecommendation, SkillTrend, SuccessMetric, JobApplication,
+    LoginAttempt
 )
 
 
@@ -121,13 +123,13 @@ class CareerBookmarkAdmin(admin.ModelAdmin):
 
 @admin.register(JobListing)
 class JobListingAdmin(admin.ModelAdmin):
-    list_display = ['title', 'company', 'location', 'salary_min', 'posted_at']
+    list_display = ['title', 'company', 'career', 'location', 'salary_min', 'posted_at']
     list_filter = ['posted_at', 'location', 'career']
     search_fields = ['title', 'company', 'description']
     filter_horizontal = ['required_skills']
     fieldsets = (
         ('Job Information', {
-            'fields': ('title', 'company', 'description', 'career')
+            'fields': ('career', 'title', 'company', 'description')
         }),
         ('Location & Salary', {
             'fields': ('location', 'salary_min', 'salary_max')
@@ -189,7 +191,7 @@ class ForumCategoryAdmin(admin.ModelAdmin):
     search_fields = ['name', 'description']
     
     def post_count(self, obj):
-        return obj.forum_posts.count()
+        return obj.forumpost_set.count()
     post_count.short_description = "Number of Posts"
 
 
@@ -243,8 +245,8 @@ class UserSuccessStoryAdmin(admin.ModelAdmin):
 
 @admin.register(AnalyticsEvent)
 class AnalyticsEventAdmin(admin.ModelAdmin):
-    list_display = ['event_type', 'get_user', 'timestamp', 'event_data']
-    list_filter = ['event_type', 'timestamp', 'career']
+    list_display = ['event_type', 'get_user', 'timestamp', 'get_event_data']
+    list_filter = ['event_type', 'timestamp']
     search_fields = ['user__username', 'event_type']
     readonly_fields = ['timestamp']
     
@@ -252,11 +254,19 @@ class AnalyticsEventAdmin(admin.ModelAdmin):
         return obj.user.username if obj.user else 'Anonymous'
     get_user.short_description = 'User'
     
-    def event_data(self, obj):
-        if obj.metadata:
-            return str(obj.metadata)[:100]
+    def get_event_data(self, obj):
+        if obj.event_data:
+            return str(obj.event_data)[:100]
         return "—"
-    event_data.short_description = "Metadata"
+    get_event_data.short_description = "Event Data"
+
+
+@admin.register(LoginAttempt)
+class LoginAttemptAdmin(admin.ModelAdmin):
+    list_display = ['username', 'success', 'ip_address', 'timestamp', 'reason']
+    list_filter = ['success', 'timestamp']
+    search_fields = ['username', 'ip_address', 'reason']
+    readonly_fields = ['timestamp']
 
 
 @admin.register(UserCareerGoal)
@@ -340,5 +350,68 @@ class CareerPivotAnalysisAdmin(admin.ModelAdmin):
         }),
         ('Metadata', {
             'fields': ('ai_generated', 'created_at')
+        }),
+    )
+
+
+@admin.register(AIRecommendation)
+class AIRecommendationAdmin(admin.ModelAdmin):
+    list_display = ['user', 'recommendation_type', 'title', 'confidence_score', 'is_helpful', 'created_at']
+    list_filter = ['recommendation_type', 'is_helpful', 'created_at']
+    search_fields = ['user__username', 'title', 'description']
+    readonly_fields = ['created_at', 'updated_at']
+    fieldsets = (
+        ('User & Recommendation', {
+            'fields': ('user', 'recommendation_type', 'title')
+        }),
+        ('Content', {
+            'fields': ('description', 'content')
+        }),
+        ('Relations', {
+            'fields': ('related_skill', 'related_career')
+        }),
+        ('Scoring & Feedback', {
+            'fields': ('confidence_score', 'is_helpful')
+        }),
+        ('Status', {
+            'fields': ('is_viewed', 'created_at', 'updated_at')
+        }),
+    )
+
+
+@admin.register(SkillTrend)
+class SkillTrendAdmin(admin.ModelAdmin):
+    list_display = ['skill', 'period', 'demand_score', 'growth_percentage', 'trend_direction', 'recorded_date']
+    list_filter = ['period', 'trend_direction', 'recorded_date']
+    search_fields = ['skill__name']
+    readonly_fields = ['recorded_date']
+
+
+@admin.register(SuccessMetric)
+class SuccessMetricAdmin(admin.ModelAdmin):
+    list_display = ['user', 'total_skills_learned', 'assessments_completed', 'average_assessment_score', 'jobs_offers']
+    list_filter = ['average_assessment_score']
+    search_fields = ['user__username']
+    readonly_fields = ['last_updated']
+
+
+@admin.register(JobApplication)
+class JobApplicationAdmin(admin.ModelAdmin):
+    list_display = ['user', 'job_listing', 'status', 'application_date', 'match_score']
+    list_filter = ['status', 'application_date']
+    search_fields = ['user__username', 'job_listing__title']
+    readonly_fields = ['application_date', 'last_updated']
+    fieldsets = (
+        ('Application Info', {
+            'fields': ('user', 'job_listing', 'status')
+        }),
+        ('Content', {
+            'fields': ('cover_letter', 'ai_recommendation')
+        }),
+        ('Scoring', {
+            'fields': ('match_score',)
+        }),
+        ('Timestamps', {
+            'fields': ('application_date', 'last_updated')
         }),
     )

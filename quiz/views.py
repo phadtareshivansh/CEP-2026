@@ -1,68 +1,35 @@
-"""
-Saarthi Career Guidance Platform - Main Views Module
+"""Main views for Saarthi's assessment, skills, forum, and dashboard flows."""
 
-This module contains all view functions for the Saarthi platform, organized into logical sections:
-- Authentication & User Management
-- Assessment & Quiz
-- Skills & Learning Paths
-- Career Tools & Analytics
-- Forum & Community
-- PDF Export & Utilities
-
-Each section is clearly marked with section headers for easy navigation.
-"""
-
-# ===============================================================================
-# IMPORTS
-# ===============================================================================
-
-# Django Imports
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.db.models import Count
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 
-# Third-party Imports
 import json
+import logging
 import requests
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 from io import BytesIO
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-# Local Imports
 from .models import (
     Assessment, Career, CareerBookmark, CareerPivotAnalysis, ForumCategory,
-    ForumPost, ForumReply, JobListing, LearningGoal, LearningProgress,
-    LoginAttempt, Mentor, MentorRequest, Skill, AnalyticsEvent,
-    UserCareerGoal, UserProfile, UserSkill, UserSuccessStory
+    ForumPost, ForumReply, LearningGoal, LearningProgress, LoginAttempt,
+    Skill, UserCareerGoal, UserProfile, UserSkill
 )
 
 
-# ===============================================================================
-# CONFIGURATION & CONSTANTS
-# ===============================================================================
-
-"""
-RIASEC Career Assessment Model
-Represents the Holland Code framework for career assessment:
-- Realistic: Practical, hands-on work
-- Investigative: Research & analysis
-- Artistic: Creative expression
-- Social: People-focused work
-- Enterprising: Leadership & persuasion
-- Conventional: Order & organization
-"""
+# RIASEC career assessment configuration.
 RIASEC = {
     'Realistic': {
         'color': '#ef4444',
@@ -96,10 +63,9 @@ RIASEC = {
     }
 }
 
-"""
-Career Database - Baseline career recommendations by RIASEC type.
-Maps each RIASEC category to sample careers in that domain.
-"""
+logger = logging.getLogger(__name__)
+
+# Baseline career recommendations by RIASEC type.
 CAREER_DATABASE = {
     'Realistic': [
         {
@@ -206,9 +172,7 @@ CAREER_DATABASE = {
 }
 
 
-# ===============================================================================
-# MAIN LANDING PAGES
-# ===============================================================================
+# Landing pages
 
 def index(request):
     """
@@ -241,9 +205,7 @@ def landing_dashboard(request):
     return render(request, 'landing_dashboard.html', {})
 
 
-# ===============================================================================
-# AUTHENTICATION & USER MANAGEMENT
-# ===============================================================================
+# Authentication and user management
 
 def signup(request):
     """
@@ -440,11 +402,7 @@ def profile(request):
     Allows users to update bio, location, experience level, and profile picture.
     """
     user = request.user
-    profile = (
-        user.profile
-        if hasattr(user, 'profile')
-        else UserProfile.objects.get_or_create(user=user)[0]
-    )
+    profile = get_or_create_user_profile(user)
     
     if request.method == 'POST':
         profile.bio = request.POST.get('bio', '')
@@ -474,9 +432,7 @@ def profile(request):
     return render(request, 'auth/profile.html', context)
 
 
-# ===============================================================================
-# ASSESSMENT & QUIZ VIEWS
-# ===============================================================================
+# Assessment and quiz views
 
 def get_questions(request):
     """
@@ -686,8 +642,8 @@ def results(request):
             assessment.user = request.user
             assessment.save()
             
-    except Exception as e:
-        pass
+    except Exception:
+        logger.exception("Failed to auto-save assessment results")
     
     context = {
         'scores': scores,
@@ -867,12 +823,9 @@ def clear_quiz_session(request):
         )
 
 
-# ===============================================================================
-# SKILLS & LEARNING PATH VIEWS
-# ===============================================================================
+# Skills and learning path views
 
 @login_required(login_url='quiz:login')
-@login_required(login_url='login')
 def skills_assessment(request):
     """
     Advanced skills gap analysis with learning path recommendations.
@@ -1330,9 +1283,7 @@ def track_learning_progress(request, goal_id):
     return render(request, 'track_progress.html', context)
 
 
-# ===============================================================================
-# DASHBOARD VIEWS
-# ===============================================================================
+# Dashboard views
 
 def dashboard(request):
     """
@@ -1366,7 +1317,7 @@ def personalized_dashboard(request):
     Shows goals, progress, and next actions.
     """
     user = request.user
-    profile = user.userprofile
+    profile = get_or_create_user_profile(user)
     
     # Get latest assessment
     latest_assessment = Assessment.objects.filter(
@@ -1441,9 +1392,7 @@ def personalized_dashboard(request):
     return render(request, 'personalized_dashboard.html', context)
 
 
-# ===============================================================================
-# CAREER TOOLS
-# ===============================================================================
+# Career tools
 
 @login_required(login_url='quiz:login')
 def career_roadmap(request, career_id):
@@ -1452,7 +1401,6 @@ def career_roadmap(request, career_id):
     Shows readiness percentage and required skills for a career.
     """
     career = get_object_or_404(Career, id=career_id)
-    user_profile = request.user.userprofile
     
     # Get user's skills
     user_skills = UserSkill.objects.filter(
@@ -1554,7 +1502,7 @@ def career_pivot_analysis(request, target_career_id):
     Shows skills gap, estimated retraining time, and challenges.
     """
     target_career = get_object_or_404(Career, id=target_career_id)
-    user_profile = request.user.userprofile
+    user_profile = get_or_create_user_profile(request.user)
     
     current_career = getattr(user_profile, 'current_role', 'Professional')
     
@@ -1617,9 +1565,7 @@ def career_pivot_analysis(request, target_career_id):
     return render(request, 'career_pivot_analysis.html', context)
 
 
-# ===============================================================================
-# COMMUNITY & FORUM
-# ===============================================================================
+# Community and forum
 
 def forum(request):
     """
@@ -1944,9 +1890,7 @@ def send_assessment_email(request, assessment_id):
     })
 
 
-# ===============================================================================
-# ADMIN ANALYTICS
-# ===============================================================================
+# Admin analytics
 
 def analytics_dashboard(request):
     """
@@ -1966,9 +1910,7 @@ def analytics_dashboard(request):
     return render(request, 'admin/analytics.html', context)
 
 
-# ===============================================================================
-# HELPER FUNCTIONS
-# ===============================================================================
+# Helper functions
 
 def get_client_ip(request):
     """
@@ -1981,6 +1923,15 @@ def get_client_ip(request):
     else:
         ip = request.META.get('REMOTE_ADDR')
     return ip
+
+
+def get_or_create_user_profile(user):
+    """Return the user's profile, creating it when legacy accounts lack one."""
+    try:
+        return user.profile
+    except UserProfile.DoesNotExist:
+        profile, _ = UserProfile.objects.get_or_create(user=user)
+        return profile
 
 
 def generate_career_pathway_ai(scores):
@@ -2004,7 +1955,7 @@ def generate_career_pathway_ai(scores):
                     'next_steps': data.get('next_steps', [])
                 }
     except Exception as e:
-        print(f"AI suggestion error: {str(e)}")
+        logger.exception("AI career pathway request failed")
     
     return None
 

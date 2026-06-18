@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">💼 Job Marketplace</h1>
+            <p class="lead text-muted">Discover job opportunities matched to your skills and career interests.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3 class="card-title text-primary">{{ total_skills }}</h3>
+                    <p class="card-text small">Current Skills</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Your Skills</h5>
+                </div>
+                <div class="card-body">
+                    {% if user_skills %}
+                    <div class="flex-wrap" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                        {% for skill in user_skills %}
+                        <span class="badge bg-primary p-2">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">
+                        No skills recorded yet.
+                        <a href="{% url 'quiz:add_skill' %}">Add your skills</a>
+                        to see job recommendations.
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Featured Opportunities</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5>🔍 AI-Powered Job Matching Coming Soon</h5>
+                        <p class="mb-0">
+                            We're integrating with major job platforms (LinkedIn, Indeed, Dice) to provide AI-powered job recommendations
+                            based on your skills, experience level, and career interests. This feature will help you discover the best
+                            career opportunities tailored specifically for you.
+                        </p>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <h6>How It Works:</h6>
+                            <ol>
+                                <li>Add your technical and soft skills</li>
+                                <li>Complete career assessments</li>
+                                <li>Get personalized job matches</li>
+                                <li>Track applications and interviews</li>
+                            </ol>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Next Steps:</h6>
+                            <ul>
+                                <li>✅ Profile Skills: {% if total_skills > 0 %}Added ({{ total_skills }}){% else %}Add your skills{% endif %}</li>
+                                <li>📊 Career Assessment: <a href="{% url 'quiz:skills_assessment' %}">Take Assessment</a></li>
+                                <li>🎯 Preferences: Set your job preferences</li>
+                                <li>💼 Browse Jobs: Coming soon!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <h5>In the Meantime:</h5>
+            <div class="btn-group-vertical w-100" role="group">
+                <a href="{% url 'quiz:ai_learning_plan' %}" class="btn btn-outline-primary text-start">
+                    📚 Generate a Learning Plan to Improve Your Skills
+                </a>
+                <a href="{% url 'quiz:ai_skill_gap_analysis' %}" class="btn btn-outline-warning text-start">
+                    🔍 Analyze Skill Gaps for Your Target Career
+                </a>
+                <a href="{% url 'quiz:ai_dashboard' %}" class="btn btn-outline-info text-start">
+                    🎯 Explore Recommended Careers
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-group-vertical > .btn {
+        border-radius: 0.25rem;
+        margin-bottom: 5px;
+    }
+    .badge {
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}

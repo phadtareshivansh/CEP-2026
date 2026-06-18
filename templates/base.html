@@ -253,7 +253,6 @@
     </style>
 </head>
 <body>
-    <!-- Updated Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
         <div class="container-fluid">
             <a class="navbar-brand" href="{% url 'quiz:landing_dashboard' %}">Saarthi</a>
@@ -273,6 +272,19 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'quiz:skills_assessment' %}">Skills</a>
                     </li>
+
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="aiToolsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            AI Tools
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'quiz:ai_dashboard' %}">AI Recommendations</a></li>
+                            <li><a class="dropdown-item" href="{% url 'quiz:analytics_dashboard' %}">Analytics</a></li>
+                            <li><a class="dropdown-item" href="{% url 'quiz:job_marketplace' %}">Job Marketplace</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
                     
                     {% if user.is_authenticated %}
                     <li class="nav-item dropdown">

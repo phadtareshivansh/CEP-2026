@@ -63,3 +63,4 @@ htmlcov/
 .cache/
 .pytest_cache/
 *.bak
+populate_skills.py
